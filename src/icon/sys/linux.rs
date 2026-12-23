@@ -96,7 +96,7 @@ impl<'a> LinuxIconSet<'a> {
             ));
         }
 
-        usvg::Tree::from_str(&svg, &usvg::Options::default())
+        usvg::Tree::from_str(&svg, &usvg::Options::default(), &usvg::Resolvers::default())
             .map_err(|e| IconError::IconImage(format!("invalid SVG: {e}")))?;
         self.svg = Some(svg);
         Ok(())

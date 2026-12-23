@@ -1,7 +1,8 @@
 use std::{
-    fs,
+    fs::{self, FileTimes},
     path::{Path, PathBuf},
     process::Command,
+    time::SystemTime,
 };
 
 use uuid::Uuid;
@@ -200,8 +201,12 @@ impl LinuxFolderSettingsProviderExt for LinuxFolderSettingsProvider {
 /// Nudge file-manager monitors to refresh by bumping the folder's mtime.
 /// Best-effort: failures are ignored since the icon change still applies.
 fn bump_mtime<P: AsRef<Path>>(path: P) {
-    let now = filetime::FileTime::now();
-    let _ = filetime::set_file_mtime(path.as_ref(), now);
+    let _ = std::fs::set_times(
+        path.as_ref(),
+        FileTimes::new()
+            .set_accessed(SystemTime::now())
+            .set_modified(SystemTime::now()),
+    );
 }
 
 impl LinuxFolderSettingsProvider {
